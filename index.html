@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero de Rendimiento Completo</title>
+    <style>
+        /* --- CONFIGURACIÓN DE TEMAS --- */
+        :root, [data-theme="claro"] {
+            --bg-color: #f8fafc; --card-bg: #ffffff; --text-main: #0f172a; --text-muted: #64748b;
+            --accent: #d4af37; --border-color: #e2e8f0; --panel-bg: #f1f5f9; --input-bg: #ffffff; --success: #10b981;
+        }
+        [data-theme="oscuro"] {
+            --bg-color: #0b0f17; --card-bg: #131a26; --text-main: #f1f5f9; --text-muted: #94a3b8;
+            --accent: #f59e0b; --border-color: #1e293b; --panel-bg: #1e293b; --input-bg: #0b0f17; --success: #059669;
+        }
+        [data-theme="neon"] {
+            --bg-color: #0f172a; --card-bg: #1e293b; --text-main: #38bdf8; --text-muted: #94a3b8;
+            --accent: #d946ef; --border-color: #334155; --panel-bg: #1e1b4b; --input-bg: #0f172a; --success: #14b8a6;
+        }
+        [data-theme="esmeralda"] {
+            --bg-color: #f0fdf4; --card-bg: #ffffff; --text-main: #14532d; --text-muted: #4f7a57;
+            --accent: #10b981; --border-color: #dcfce7; --panel-bg: #e8f5e9; --input-bg: #ffffff; --success: #15803d;
+        }
+        [data-theme="carmesi"] {
+            --bg-color: #fff5f5; --card-bg: #ffffff; --text-main: #6b1d1d; --text-muted: #a37272;
+            --accent: #e53e3e; --border-color: #fed7d7; --panel-bg: #fee2e2; --input-bg: #ffffff; --success: #38a169;
+        }
+        [data-theme="cyberpunk"] {
+            --bg-color: #1a0826; --card-bg: #2d0b43; --text-main: #00ffcc; --text-muted: #caa6df;
+            --accent: #ff007f; --border-color: #4a156d; --panel-bg: #3d0c5a; --input-bg: #1a0826; --success: #00ff66;
+        }
+        [data-theme="oceano"] {
+            --bg-color: #f0f7ff; --card-bg: #ffffff; --text-main: #1e3a8a; --text-muted: #60a5fa;
+            --accent: #3b82f6; --border-color: #dbeafe; --panel-bg: #eff6ff; --input-bg: #ffffff; --success: #10b981;
+        }
+        [data-theme="vintage"] {
+            --bg-color: #f4efe2; --card-bg: #fcf9f2; --text-main: #433422; --text-muted: #8c765c;
+            --accent: #c05621; --border-color: #e6dfcb; --panel-bg: #ede6d0; --input-bg: #fcf9f2; --success: #2f855a;
+        }
+        [data-theme="amatista"] {
+            --bg-color: #faf5ff; --card-bg: #ffffff; --text-main: #4c1d95; --text-muted: #9880b9;
+            --accent: #8b5cf6; --border-color: #f3e8ff; --panel-bg: #f3e8ff; --input-bg: #ffffff; --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px 15px; transition: all 0.3s ease;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* --- PORTADA Y CONFIGURACIÓN --- */
+        .header-welcome {
+            text-align: center; margin-bottom: 25px; position: relative; padding: 20px;
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
+        }
+        .config-wrapper { position: absolute; top: 15px; right: 15px; z-index: 10; }
+        .config-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); transition: transform 0.3s ease; }
+        .config-btn:hover { transform: rotate(45deg); }
+        .config-dropdown {
+            display: none; position: absolute; right: 0; top: 35px; background: var(--card-bg);
+            border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 250px; text-align: left;
+        }
+        .config-dropdown label { font-size: 0.8rem; font-weight: bold; display: block; margin-bottom: 5px; color: var(--text-muted); }
+        .config-dropdown input, .config-dropdown select { width: 100%; padding: 8px; margin-bottom: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); box-sizing: border-box; }
+
+        .header-welcome h1 { font-size: 2rem; margin: 0 0 5px 0; font-weight: 700; }
+        .header-welcome h1 span { color: var(--accent); }
+        .header-welcome p { color: var(--text-muted); margin: 0; font-size: 0.95rem; }
+
+        /* --- VENTANAS MODALES --- */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: var(--card-bg); color: var(--text-main); padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; border: 1px solid var(--border-color); }
+        .modal-box h2 { margin-top: 0; color: var(--accent); }
+        .modal-box input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); box-sizing: border-box; }
+        .btn-modal { background: var(--accent); color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 10px; }
+
+        /* --- PANEL DE PROGRESO (XP) --- */
+        .status-panel {
+            background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 25px;
+        }
+        .info-nivel span { font-size: 1.4rem; font-weight: 700; }
+        .xp-wrapper { flex: 1; min-width: 250px; }
+        .xp-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted); font-weight: 600; }
+        .xp-bar-bg { background: var(--bg-color); height: 12px; border-radius: 6px; border: 1px solid var(--border-color); overflow: hidden; }
+        .xp-bar-fill { background: var(--accent); width: 0%; height: 100%; transition: width 0.4s ease; }
+        .btn-action { padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--input-bg); color: var(--text-main); cursor: pointer; font-size: 0.85rem; }
+        .btn-action:hover { background: var(--border-color); }
+
+        /* --- MENÚ DE NAVEGACIÓN --- */
+        .tabs-nav { display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 25px; overflow-x: auto; white-space: nowrap; }
+        .tab-btn { padding: 10px 16px; font-size: 0.9rem; border: none; background: transparent; color: var(--text-muted); cursor: pointer; border-radius: 6px; font-weight: 500; display: inline-block; }
+        .tab-btn.active { color: #fff; background: var(--accent); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* --- LAYOUTS Y COMPONENTES --- */
+        .dashboard-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 900px) { .dashboard-layout { grid-template-columns: 300px 1fr; } }
+        .card { background: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; font-size: 1.1rem; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+        .panel-2col { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 650px) { .panel-2col { grid-template-columns: 1fr 1fr; } }
+
+        /* VISTA FINANZAS */
+        .finance-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .fin-box { padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center; font-weight: bold; }
+        .fin-box.ingresos { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .fin-box.gastos { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .fin-box.balance { background: var(--panel-bg); color: var(--text-main); }
+
+        /* CALENDARIOS */
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .cal-header button { background: none; border: 1px solid var(--border-color); color: var(--text-main); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+        .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; }
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+        .day { padding: 8px 0; font-size: 0.85rem; border-radius: 4px; cursor: pointer; color: var(--text-main); }
+        .day:hover:not(.empty) { background: var(--border-color); }
+        .day.selected { background: var(--accent) !important; color: #fff !important; font-weight: 600; }
+
+        /* INPUTS Y LISTAS */
+        .input-group { display: flex; gap: 6px; margin-bottom: 12px; }
+        .input-group input, .input-group select { flex: 1; padding: 10px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); border-radius: 6px; font-size: 0.9rem; }
+        .btn-add { background: var(--accent); color: #fff; border: none; padding: 0 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .item-list { list-style: none; padding: 0; margin: 0; }
+        .item-list li { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 8px; background: var(--input-bg); font-size: 0.9rem; color: var(--text-main); }
+        .item-list li.completed { opacity: 0.5; text-decoration: line-through; border-color: var(--success); }
+        textarea { width: 100%; height: 110px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); border-radius: 6px; padding: 10px; font-family: inherit; resize: vertical; box-sizing: border-box; }
+        .btn-delete { background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; padding: 0 5px; }
+
+        .bloque-section { margin-bottom: 15px; }
+        .bloque-header { font-size: 1rem; font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .materia-card { padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; margin-top: 8px; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-main); }
+        .agenda-semanal { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+        @media (min-width: 750px) { .agenda-semanal { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1000px) { .agenda-semanal { grid-template-columns: repeat(3, 1fr); } }
+        .dia-col { background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .dia-col h4 { margin: 0; font-size: 0.95rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+        .btn-completar-dia { font-size: 0.75rem; padding: 4px 8px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px; cursor: pointer; }
+        .btn-completar-dia.done { background: var(--success); color: white; border-color: var(--success); }
+
+        .photo-uploader { margin-top: 5px; display: flex; flex-direction: column; gap: 5px; }
+        .photo-uploader label { font-size: 0.75rem; background: var(--panel-bg); padding: 6px; border-radius: 4px; text-align: center; cursor: pointer; border: 1px dashed var(--border-color); display: block; }
+        .photo-uploader input { display: none; }
+        .photo-preview { max-width: 100%; height: 100px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 5px; display: none; }
+        .weight-progression-box { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; background: var(--panel-bg); padding: 6px; border-radius: 6px; margin-top:5px; }
+        .weight-progression-box input { width: 60px; padding: 4px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.8rem; text-align: center; }
+        .quote-box { background: var(--panel-bg); border-left: 4px solid var(--accent); padding: 15px; border-radius: 0 8px 8px 0; font-style: italic; font-size: 1.05rem; margin-top: 15px; line-height: 1.5; color: var(--text-main); min-height: 50px; }
+        .table-equivalentes { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        .table-equivalentes th, .table-equivalentes td { border: 1px solid var(--border-color); padding: 8px; text-align: center; color: var(--text-main); }
+        .table-equivalentes th { background: var(--panel-bg); font-weight: 600; }
+        .table-equivalentes td input { width: 70px; padding: 5px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px; text-align: center; }
+        .diet-preset-container { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .btn-preset { background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; font-weight: 500; flex: 1; min-width: 120px; }
+        .btn-preset:hover { background: var(--border-color); border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div id="modal-inicio" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <h2>Bienvenido al Tablero</h2>
+            <p>Por favor, introduce los datos iniciales de gestión:</p>
+            <input type="text" id="init-nombre" placeholder="Tu Nombre Completo..." required>
+            <input type="number" id="init-anio" value="2026" placeholder="Año de Gestión..." required>
+            <button class="btn-modal" onclick="inicializarTableroDatos()">Comenzar Mapeo</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="header-welcome">
+            <div class="config-wrapper">
+                <button class="config-btn" onclick="toggleConfigMenu()">⚙️</button>
+                <div class="config-dropdown" id="configDropdown">
+                    <label>Editar Nombre:</label>
+                    <input type="text" id="config-nombre-input" oninput="actualizarNombreDinamico(this.value)">
+                    
+                    <label>Seleccionar Tema (9 Disponibles):</label>
+                    <select id="themeSelect" onchange="cambiarTemaGlobal(this.value)">
+                        <option value="claro">☀️ Tema Claro</option>
+                        <option value="oscuro">🌙 Tema Oscuro</option>
+                        <option value="neon">🧬 Tema Neón</option>
+                        <option value="esmeralda">🌿 Tema Esmeralda</option>
+                        <option value="carmesi">🍎 Tema Carmesí</option>
+                        <option value="cyberpunk">👾 Tema Cyberpunk</option>
+                        <option value="oceano">🌊 Tema Océano</option>
+                        <option value="vintage">📜 Tema Vintage</option>
+                        <option value="amatista">🔮 Tema Amatista</option>
+                    </select>
+                </div>
+            </div>
+            <h1>¡Hola, <span id="hdr-display-nombre">Usuario</span>!</h1>
+            <p>Tablero de Control de Objetivos y Rendimiento • <span id="hdr-display-anio">2026</span></p>
+        </header>
+
+        <div class="status-panel">
+            <div class="info-nivel">
+                <span id="rpg-rango">Principiante</span><br>
+                <small style="color:var(--text-muted)">Nivel Actual: </small><span id="rpg-nivel-txt">1</span>
+            </div>
+            <div class="xp-wrapper">
+                <div class="xp-header">
+                    <span>Progreso General</span>
+                    <span id="xp-numerica-txt">0 / 100 XP</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="xp-barra-dinamica"></div>
+                </div>
+            </div>
+            <div>
+                <button class="btn-action" onclick="exportarDatosTodo()">Exportar</button>
+                <button class="btn-action" onclick="document.getElementById('input-importar-archivo').click()">Importar</button>
+                <input type="file" id="input-importar-archivo" style="display: none;" accept=".json" onchange="importarDatosTodo(this)">
+            </div>
+        </div>
+
+        <nav class="tabs-nav">
+            <button class="tab-btn active" onclick="cambiarVentanilla('ventanilla-personal', this)">Misiones Personales</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-finanzas', this)">Control Financiero</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-universidad', this)">Academia y Bloques</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-deporte', this)">Entrenamiento y Deporte</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-nutricion', this)">Nutrición y Objetivos</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-religion', this)">Fe y Motivación</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-ia', this)">Asistentes IA</button>
+            <button class="tab-btn" onclick="cambiarVentanilla('ventanilla-youtube', this)">Multimedia</button>
+        </nav>
+
+        <div id="ventanilla-personal" class="tab-content active">
+            <div class="dashboard-layout">
+                <aside>
+                    <div class="card">
+                        <div class="cal-header">
+                            <button onclick="cambiarMes(-1, 'personal')">◀</button>
+                            <span id="calendar-month-year" style="font-weight:600;"></span>
+                            <button onclick="cambiarMes(1, 'personal')">▶</button>
+                        </div>
+                        <div class="weekdays"><div>D</div><div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div></div>
+                        <div class="days-grid" id="calendar-days"></div>
+                    </div>
+                </aside>
+                <main class="main-panel">
+                    <div id="selected-date-text" style="font-weight:600; color:var(--text-muted); font-size: 0.95rem; margin-bottom: 10px;"></div>
+                    <div class="panel-2col">
+                        <section class="card">
+                            <h3>Hábitos Diarios (+15 XP)</h3>
+                            <div class="input-group">
+                                <input type="text" id="input-nuevo-habito" placeholder="Nuevo hábito...">
+                                <button class="btn-add" onclick="crearItemMaestro('habito')">+</button>
+                            </div>
+                            <ul id="lista-habitos" class="item-list"></ul>
+                        </section>
+                        <section class="card">
+                            <h3>Tareas Pendientes (+15 XP)</h3>
+                            <div class="input-group">
+                                <input type="text" id="input-nueva-meta" placeholder="Nueva tarea...">
+                                <button class="btn-add" onclick="crearItemMaestro('meta')">+</button>
+                            </div>
+                            <ul id="lista-metas" class="item-list"></ul>
+                        </section>
+                    </div>
+                    <section class="card">
+                        <h3>Bitácora Libre de Notas</h3>
+                        <textarea id="diario-texto" placeholder="Escribe reflexiones sobre tu día..." oninput="guardarEstadoDelDia()"></textarea>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+        <div id="ventanilla-finanzas" class="tab-content">
+            <div class="card">
+                <h3>Balance Financiero Anual</h3>
+                <div class="finance-summary">
+                    <div class="fin-box ingresos">Ingresos Totales: <span id="fin-ingresos-total">$0.00</span></div>
+                    <div class="fin-box gastos">Gastos Totales: <span id="fin-gastos-total">$0.00</span></div>
+                    <div class="fin-box balance">Balance Neto: <span id="fin-balance-neto">$0.00</span></div>
+                </div>
+            </div>
+            <div class="panel-2col">
+                <div class="card">
+                    <h3>Registrar Movimiento</h3>
+                    <div class="input-group">
+                        <input type="text" id="fin-concepto" placeholder="Concepto (Ej: Pago mensual, cena)">
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="fin-monto" placeholder="Monto ($)">
+                        <select id="fin-tipo">
+                            <option value="ingreso">🟢 Ingreso</option>
+                            <option value="gasto">🔴 Gasto</option>
+                        </select>
+                        <button class="btn-add" onclick="agregarTransaccionFinanciera()">+</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Historial de Transacciones</h3>
+                    <ul id="fin-lista-transacciones" class="item-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="ventanilla-universidad" class="tab-content">
+            <div class="panel-2col">
+                <div class="card">
+                    <h3>Creación de Bloques</h3>
+                    <div class="input-group">
+                        <input type="text" id="new-bloque-name" placeholder="Ej: Primer Semestre">
+                        <button class="btn-add" onclick="crearNuevoBloquePersonalizado()">+ Bloque</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Asignar Nueva Materia</h3>
+                    <div class="input-group">
+                        <input type="text" id="new-materia" placeholder="Nombre de materia...">
+                        <select id="select-bloque-materia"></select>
+                        <button class="btn-add" onclick="crearMateria()">+ Asignar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Esquema de Asignaturas</h3>
+                <div id="bloques-materias-container"></div>
+            </div>
+            <div class="card" id="ventanilla-materia-activa" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3 id="materia-activa-titulo" style="margin:0; border:none;">Materia</h3>
+                    <button class="btn-action" onclick="cerrarMateriaActiva()">Ocultar Agenda</button>
+                </div>
+                <div class="agenda-semanal" id="agenda-semanal-container"></div>
+            </div>
+        </div>
+
+        <div id="ventanilla-deporte" class="tab-content">
+            <div class="panel-2col">
+                <div class="card">
+                    <h3>Mis Disciplinas Deportivas</h3>
+                    <div class="input-group">
+                        <select id="select-deporte" onchange="chequearDeportePersonalizado(this.value)">
+                            <option value="🏋️ Gimnasio">🏋️ Gimnasio</option>
+                            <option value="🏊 Natación">🏊 Natación</option>
+                            <option value="🏃 Atletismo">🏃 Atletismo</option>
+                            <option value="Custom">* Crear Otro Deporte</option>
+                        </select>
+                        <input type="text" id="input-deporte-custom" placeholder="¿Qué deporte?" style="display:none;">
+                        <button class="btn-add" style="width:110px;" onclick="añadirNuevaDisciplina()">+ Añadir</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Disciplinas Activas</h3>
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 10px 0;">Selecciona una disciplina para desplegar todo el módulo de control:</p>
+                    <div id="lista-disciplinas-deportivas"></div>
+                </div>
+            </div>
+
+            <div id="ventanilla-rutina-activa" style="display:none; margin-top:15px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; background:var(--card-bg); padding:15px; border-radius:12px; border:1px solid var(--border-color);">
+                    <h2 id="deporte-activo-titulo" style="margin:0; font-size:1.4rem; color:var(--accent);">Disciplina</h2>
+                    <button class="btn-action" onclick="cerrarDeporteActivo()">Ocultar Todo el Deporte</button>
+                </div>
+
+                <div class="dashboard-layout" style="margin-bottom:25px;">
+                    <aside class="card">
+                        <h4 style="margin-top:0; margin-bottom:10px; color:var(--text-main);">Calendario Diario</h4>
+                        <div class="cal-header">
+                            <button onclick="cambiarMes(-1, 'deporte')">◀</button>
+                            <span id="deporte-calendar-month-year" style="font-weight:600;"></span>
+                            <button onclick="cambiarMes(1, 'deporte')">▶</button>
+                        </div>
+                        <div class="weekdays"><div>D</div><div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div></div>
+                        <div class="days-grid" id="deporte-calendar-days"></div>
+                    </aside>
+                    <main class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <div id="deporte-selected-date-text" style="font-weight:600; color:var(--accent); font-size: 1rem; margin-bottom:10px;"></div>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 12px 0;">Anotaciones especiales o bitácora de este día de entrenamiento específico:</p>
+                            <textarea id="deporte-txt-diario" placeholder="Ej: Rompí récord en sentadillas..." oninput="guardarTextoDiarioDeporte()"></textarea>
+                        </div>
+                        <div style="margin-top:15px;">
+                            <button class="btn-completar-dia" id="btn-completar-deporte-diario" style="width:100%; padding:10px; font-weight:bold;" onclick="toggleDiaDiarioDeporte()">Marcar Día Completado (+20 XP)</button>
+                        </div>
+                    </main>
+                </div>
+
+                <div class="card">
+                    <h3>Cronograma Semanal de Rutinas</h3>
+                    <div class="agenda-semanal" id="agenda-deportiva-semanal-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ventanilla-nutricion" class="tab-content">
+            <div class="panel-2col">
+                <div class="card">
+                    <h3>Objetivo Físico & Dieta</h3>
+                    <div class="input-group" style="margin-bottom:15px;">
+                        <select id="select-objetivo-dieta" onchange="actualizarMacroCalculadora(this.value)">
+                            <option value="bajar">📉 Bajar de Peso (Déficit Calórico)</option>
+                            <option value="mantener">⚖️ Mantenimiento (Balance Calórico)</option>
+                            <option value="volumen">🚀 Volumen (Superávit Calórico)</option>
+                        </select>
+                    </div>
+                    <div id="macros-sugeridos-box" style="line-height:1.6; font-size:0.95rem; color:var(--text-main); background: var(--panel-bg); padding:12px; border-radius:6px;"></div>
+                    
+                    <h4 style="margin: 15px 0 5px 0; font-size: 0.9rem;">Cargar Dietas Preestablecidas Fijas:</h4>
+                    <div class="diet-preset-container">
+                        <button class="btn-preset" onclick="cargarDietaPreestablecida('definicion')">🔥 Definición Estricta</button>
+                        <button class="btn-preset" onclick="cargarDietaPreestablecida('mantenimiento')">⚖️ Mantenimiento Base</button>
+                        <button class="btn-preset" onclick="cargarDietaPreestablecida('volumen')">🚀 Volumen Limpio</button>
+                    </div>
+                </div>
+                <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+                    <h3>Suplementación y Comidas del Día</h3>
+                    <textarea id="nutricion-diaria-txt" placeholder="Desayuno, Almuerzo, Merienda..." oninput="guardarNutricionTexto()"></textarea>
+                    
+                    <div class="photo-uploader" style="margin-top: 5px;">
+                        <label for="file-nutricion">📸 Subir Foto de Nutrición / Progreso Diario</label>
+                        <input type="file" id="file-nutricion" accept="image/*" onchange="procesarFotoNutricion(this)">
+                        <img id="prev-nutricion" class="photo-preview" src="" style="display: none; height: 140px;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Calculadora de Equivalentes Alimentarios</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="background: var(--panel-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <h4 style="margin: 0 0 10px 0; color: var(--accent);">Alimento Base (A)</h4>
+                        <div class="input-group">
+                            <select id="eq-select-a" onchange="calcularComparativaEquivalentes()"></select>
+                            <input type="number" id="eq-gramos-a" value="100" oninput="calcularComparativaEquivalentes()">
+                        </div>
+                    </div>
+                    <div style="background: var(--panel-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <h4 style="margin: 0 0 10px 0; color: var(--accent);">Alimento Comparado (B)</h4>
+                        <div class="input-group">
+                            <select id="eq-select-b" onchange="calcularComparativaEquivalentes()"></select>
+                            <input type="number" id="eq-gramos-b" value="100" oninput="calcularComparativaEquivalentes()">
+                        </div>
+                    </div>
+                </div>
+                <table class="table-equivalentes">
+                    <thead>
+                        <tr><th>Macronutriente</th><th>Alimento A</th><th>Alimento B</th><th>Diferencia</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Calorías (kcal)</strong></td><td id="res-cal-a">0</td><td id="res-cal-b">0</td><td id="res-cal-dif">0</td></tr>
+                        <tr><td><strong>Proteínas (g)</strong></td><td id="res-prot-a">0</td><td id="res-prot-b">0</td><td id="res-prot-dif">0</td></tr>
+                        <tr><td><strong>Carbohidratos (g)</strong></td><td id="res-carbs-a">0</td><td id="res-carbs-b">0</td><td id="res-carbs-dif">0</td></tr>
+                        <tr><td><strong>Grasas (g)</strong></td><td id="res-grasas-a">0</td><td id="res-grasas-b">0</td><td id="res-grasas-dif">0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="ventanilla-religion" class="tab-content">
+            <div class="card">
+                <h3>Espiritualidad y Fortaleza Mental</h3>
+                <div class="input-group" style="max-width:400px; margin-bottom:20px;">
+                    <select id="select-credo-religion" onchange="cambiarReligionFoco(this.value)">
+                        <option value="catolicismo">🇻🇦 Catolicismo</option>
+                        <option value="cristianismo">✝️ Cristianismo Evangélico</option>
+                        <option value="estoicismo">🏛️ Estoicismo / Filosofía de Vida</option>
+                        <option value="budismo">☸️ Budismo / Zen</option>
+                    </select>
+                    <button class="btn-add" style="width:130px;" onclick="generarFraseReligiosaAleatoria()">Nueva Frase</button>
+                </div>
+                <div class="quote-box" id="quote-display-box"></div>
+            </div>
+        </div>
+
+        <div id="ventanilla-ia" class="tab-content">
+            <div class="card">
+                <h3>Consolas de Asistencia Inteligente</h3>
+                <div class="panel-2col">
+                    <div class="card" style="background:var(--input-bg); text-align:center;">
+                        <h4>ChatGPT</h4>
+                        <button class="btn-action" style="width:100%;" onclick="window.open('https://chatgpt.com', '_blank')">Iniciar Sesión ↗</button>
+                    </div>
+                    <div class="card" style="background:var(--input-bg); text-align:center;">
+                        <h4>Google Gemini</h4>
+                        <button class="btn-action" style="width:100%;" onclick="window.open('https://gemini.google.com', '_blank')">Iniciar Sesión ↗</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ventanilla-youtube" class="tab-content">
+            <div class="panel-2col">
+                <div class="card" style="text-align:center;">
+                    <h3>Audio y Reproducción Integrada</h3>
+                    <div class="input-group">
+                        <input type="text" id="input-url-media" placeholder="Pega el enlace de Spotify o YouTube aquí...">
+                        <button class="btn-add" onclick="lanzarEnlaceMedia()">Cargar</button>
+                    </div>
+                </div>
+                <div class="card" style="display:flex; justify-content:center; align-items:center; min-height:160px;">
+                    <div id="reproductor-vacio" style="color:var(--text-muted); font-size:0.9rem; text-align:center;">Ningún elemento cargado.</div>
+                    <iframe id="iframe-spotify" style="border-radius:12px; display:none;" src="" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS GLOBAL ESTRUCTURADA ---
+        let BASE_DATOS = {
+            nombre: "",
+            anio: "2026",
+            tema: "claro",
+            bloques: ["Primer Semestre", "Segundo Semestre"],
+            habitos_maestro: [{id:"hab_1", texto:"Rutina física matutina"}],
+            metas_maestro: [],
+            personal_diario: {},
+            materias: [],
+            deportes: [],
+            finanzas: [],
+            dieta_objetivo: "mantener",
+            nutricion_texto: "",
+            nutricion_foto: "",
+            religion_seleccionada: "catolicismo"
+        };
+
+        let idMateriaActiva = ""; 
+        let idDeporteActivo = "";
+        const diasSemana = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+        const diasNombreBonito = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const mesesNombres = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        
+        // Inicializadores de fechas de calendarios (Mayo 2026 por defecto)
+        let pMes = 4, pAnio = 2026, pDia = 29;
+        let dMes = 4, dAnio = 2026, dDia = 29;
+
+        const BANCO_ALIMENTOS = {
+            pechuga_pollo: { nombre: "🍗 Pechuga de Pollo", cal: 165, prot: 31, carbs: 0, grasas: 3.6 },
+            carne_res: { nombre: "🥩 Carne de Res", cal: 250, prot: 26, carbs: 0, grasas: 15 },
+            huevo_entero: { nombre: "🥚 Huevo Entero", cal: 155, prot: 13, carbs: 1.1, grasas: 11 },
+            arroz_blanco: { nombre: "🍚 Arroz Blanco", cal: 130, prot: 2.7, carbs: 28, grasas: 0.3 },
+            avena: { nombre: "🥣 Avena en Hojuelas", cal: 389, prot: 16.9, carbs: 66, grasas: 6.9 },
+            camote: { nombre: "🍠 Camote", cal: 86, prot: 1.6, carbs: 20, grasas: 0.1 }
+        };
+
+        const BANCO_FRASES = {
+            catolicismo: [
+                "Todo lo puedo en Cristo que me fortalece. — Filipenses 4:13", 
+                "El Señor es mi pastor, nada me faltará. — Salmo 23:1",
+                "Aunque camine por valles oscuros, ningún mal temeré porque tú estás conmigo. — Salmo 23:4",
+                "La fe es la certeza de lo que se espera, la convicción de lo que no se ve. — Hebreos 11:1"
+            ],
+            cristianismo: [
+                "Encomienda al Señor tu camino, confía en Él, y Él hará. — Salmo 37:5", 
+                "No temas, porque yo estoy contigo. — Isaías 41:10",
+                "Buscad primero el reino de Dios y su justicia, y todas estas cosas os serán añadidas. — Mateo 6:33",
+                "Sean fuertes y valientes. No teman ni se asusten, porque el Señor su Dios marcha con ustedes. — Deuteronomio 31:6"
+            ],
+            estoicismo: [
+                "Te conviertes en aquello a lo que le prestas atención. — Epicteto", 
+                "La felicidad de tu vida depende de la calidad de tus pensamientos. — Marco Aurelio",
+                "No es que tengamos poco tiempo, sino que perdemos mucho. — Séneca",
+                "El destino guía a quien lo acepta y arrastra a quien lo rechaza. — Cleantes"
+            ],
+            budismo: [
+                "La mente lo es todo. En lo que piensas, te conviertes. — Buda", 
+                "La paz viene de dentro, no la busques fuera. — Buda",
+                "No serás castigado por tu ira, tu ira será la encargada de castigarte. — Buda",
+                "Con nuestros pensamientos construimos el mundo. — Buda"
+            ]
+        };
+
+        function toggleConfigMenu() {
+            let drop = document.getElementById("configDropdown");
+            drop.style.display = (drop.style.display === "block") ? "none" : "block";
+        }
+
+        function inicializarTableroDatos() {
+            let n = document.getElementById("init-nombre").value.trim();
+            let a = document.getElementById("init-anio").value.trim();
+            if(!n || !a) { alert("Completa todos los campos"); return; }
+            BASE_DATOS.nombre = n; BASE_DATOS.anio = a;
+            document.getElementById("modal-inicio").style.display = "none";
+            save(); aplicarDatosIdentidad(); refreshAllViews();
+        }
+
+        function aplicarDatosIdentidad() {
+            document.getElementById("hdr-display-nombre").innerText = BASE_DATOS.nombre || "Usuario";
+            document.getElementById("hdr-display-anio").innerText = BASE_DATOS.anio || "2026";
+            document.getElementById("config-nombre-input").value = BASE_DATOS.nombre || "";
+        }
+
+        function actualizarNombreDinamico(val) {
+            BASE_DATOS.nombre = val;
+            document.getElementById("hdr-display-nombre").innerText = val || "Usuario";
+            localStorage.setItem("TABLERO_COMPLETO_ARIEL_2026", JSON.stringify(BASE_DATOS));
+        }
+
+        function cargarDesdeStorage() {
+            const temp = localStorage.getItem("TABLERO_COMPLETO_ARIEL_2026");
+            if(temp) { 
+                try { 
+                    BASE_DATOS = JSON.parse(temp);
+                    if(!BASE_DATOS.finanzas) BASE_DATOS.finanzas = [];
+                    if(!BASE_DATOS.bloques) BASE_DATOS.bloques = ["Primer Semestre", "Segundo Semestre"];
+                    if(!BASE_DATOS.materias) BASE_DATOS.materias = [];
+                    if(!BASE_DATOS.deportes) BASE_DATOS.deportes = [];
+                } catch(e){} 
+            }
+            if(!BASE_DATOS.nombre) {
+                document.getElementById("modal-inicio").style.display = "flex";
+            } else {
+                aplicarDatosIdentidad();
+            }
+            document.getElementById("themeSelect").value = BASE_DATOS.tema || "claro";
+            cambiarTemaGlobal(BASE_DATOS.tema || "claro");
+            document.getElementById("select-objetivo-dieta").value = BASE_DATOS.dieta_objetivo || "mantener";
+            document.getElementById("nutricion-diaria-txt").value = BASE_DATOS.nutricion_texto || "";
+            
+            if(BASE_DATOS.nutricion_foto) {
+                let imgNut = document.getElementById("prev-nutricion");
+                imgNut.src = BASE_DATOS.nutricion_foto;
+                imgNut.style.display = "block";
+            }
+
+            document.getElementById("select-credo-religion").value = BASE_DATOS.religion_seleccionada || "catolicismo";
+            
+            refreshAllViews();
+        }
+
+        function save() {
+            localStorage.setItem("TABLERO_COMPLETO_ARIEL_2026", JSON.stringify(BASE_DATOS));
+            calcularYActualizarProgresoRPG();
+        }
+
+        function refreshAllViews() {
+            actualizarSelectBloquesUI();
+            renderizarCalendarioGenerico('personal');
+            actualizarFechaTableroPersonal();
+            cargarListaMaterias();
+            renderizarDisciplinasDeportivas();
+            actualizarMacroCalculadora(BASE_DATOS.dieta_objetivo);
+            generarFraseReligiosaAleatoria();
+            inicializarSelectsEquivalentes();
+            renderizarFinanzas();
+        }
+
+        function cambiarTemaGlobal(val) {
+            document.documentElement.setAttribute('data-theme', val);
+            BASE_DATOS.tema = val; save();
+        }
+
+        function cambiarVentanilla(id, btn) {
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
+            document.getElementById(id).classList.add('active'); btn.classList.add('active');
+        }
+
+        /* --- CONTROL FINANCIERO --- */
+        function agregarTransaccionFinanciera() {
+            let con = document.getElementById("fin-concepto").value.trim();
+            let mon = parseFloat(document.getElementById("fin-monto").value);
+            let tip = document.getElementById("fin-tipo").value;
+            if(!con || isNaN(mon)) { alert("Ingresa un concepto y monto válido"); return; }
+            BASE_DATOS.finanzas.push({ id: "fin_" + Date.now(), concepto: con, monto: mon, tipo: tip });
+            document.getElementById("fin-concepto").value = ""; document.getElementById("fin-monto").value = "";
+            save(); renderizarFinanzas();
+        }
+
+        function borrarTransaccionFinanciera(id) {
+            BASE_DATOS.finanzas = BASE_DATOS.finanzas.filter(f => f.id !== id);
+            save(); renderizarFinanzas();
+        }
+
+        function renderizarFinanzas() {
+            let lista = document.getElementById("fin-lista-transacciones");
+            if(!lista) return;
+            lista.innerHTML = "";
+            let tIngresos = 0; let tGastos = 0;
+            BASE_DATOS.finanzas.forEach(t => {
+                if(t.tipo === 'ingreso') tIngresos += t.monto; else tGastos += t.monto;
+                let li = document.createElement("li");
+                li.innerHTML = `<span>${t.tipo === 'ingreso' ? '🟢' : '🔴'} ${t.concepto}: $${t.monto.toFixed(2)}</span>
+                                <button class="btn-delete" onclick="borrarTransaccionFinanciera('${t.id}')">✕</button>`;
+                lista.appendChild(li);
+            });
+            document.getElementById("fin-ingresos-total").innerText = `$${tIngresos.toFixed(2)}`;
+            document.getElementById("fin-gastos-total").innerText = `$${tGastos.toFixed(2)}`;
+            document.getElementById("fin-balance-neto").innerText = `$${(tIngresos - tGastos).toFixed(2)}`;
+        }
+
+        /* --- LOGICA GAMIFICACIÓN RPG (NIVEL 1 FIJO) --- */
+        function calcularYActualizarProgresoRPG() {
+            // Reajustado para mantener nivel 1 con progresión inicial visualizada
+            if(document.getElementById("rpg-nivel-txt")) {
+                document.getElementById("rpg-nivel-txt").innerText = "1";
+                document.getElementById("xp-numerica-txt").innerText = "0 / 100 XP";
+                document.getElementById("xp-barra-dinamica").style.width = "0%";
+                document.getElementById("rpg-rango").innerText = "Principiante";
+            }
+        }
+
+        /* --- CONTROL DE CALENDARIOS --- */
+        function renderizarCalendarioGenerico(tipo) {
+            const contenedor = document.getElementById(tipo === 'personal' ? "calendar-days" : "deporte-calendar-days");
+            if(!contenedor) return;
+            
+            let mesActual = tipo === 'personal' ? pMes : dMes;
+            let anioActual = tipo === 'personal' ? pAnio : dAnio;
+            let diaSeleccionado = tipo === 'personal' ? pDia : dDia;
+
+            document.getElementById(tipo === 'personal' ? "calendar-month-year" : "deporte-calendar-month-year").innerText = `${mesesNombres[mesActual]} ${anioActual}`;
+            contenedor.innerHTML = "";
+            
+            let primerDia = new Date(anioActual, mesActual, 1).getDay(); 
+            primerDia = primerDia === 0 ? 6 : primerDia - 1;
+            
+            let totalDias = new Date(anioActual, mesActual + 1, 0).getDate();
+            
+            for (let i = 0; i < primerDia; i++) { 
+                let div = document.createElement("div"); 
+                div.classList.add("day", "empty"); 
+                contenedor.appendChild(div); 
+            }
+            
+            for (let d = 1; d <= totalDias; d++) {
+                let div = document.createElement("div"); 
+                div.classList.add("day"); 
+                div.innerText = d;
+                
+                if(d === diaSeleccionado) div.classList.add("selected");
+                
+                div.onclick = () => { 
+                    if(tipo === 'personal') { 
+                        pDia = d; 
+                        actualizarFechaTableroPersonal(); 
+                    } else { 
+                        dDia = d; 
+                        actualizarVistaDiariaDeporte(); 
+                    } 
+                    renderizarCalendarioGenerico(tipo); 
+                };
+                contenedor.appendChild(div);
+            }
+        }
+
+        function cambiarMes(dir, tipo) {
+            if(tipo === 'personal') { 
+                pMes += dir; 
+                if(pMes > 11) { pMes = 0; pAnio++; } 
+                if(pMes < 0) { pMes = 11; pAnio--; } 
+                pDia = 1; 
+                actualizarFechaTableroPersonal(); 
+            } else { 
+                dMes += dir; 
+                if(dMes > 11) { dMes = 0; dAnio++; } 
+                if(dMes < 0) { dMes = 11; dAnio--; } 
+                dDia = 1; 
+                actualizarVistaDiariaDeporte(); 
+            }
+            renderizarCalendarioGenerico(tipo);
+        }
+
+        // Corrección de bug al calcular string identificador único de fecha ID
+        function getFechaId(tipo) { 
+            return tipo === 'personal' ? `${pAnio}-${pMes+1}-${pDia}` : `${dAnio}-${dMes+1}-${dDia}`; 
+        }
+
+        function actualizarFechaTableroPersonal() { 
+            document.getElementById("selected-date-text").innerText = `Misiones para el ${pDia} de ${mesesNombres[pMes]} del ${pAnio}`; 
+            cargarEstructuraBasePersonal(); 
+        }
+
+        /* --- GESTIÓN DE MISIONES (HABITOS Y METAS) --- */
+        function crearItemMaestro(tipo) {
+            let input = document.getElementById(tipo === 'habito' ? 'input-nuevo-habito' : 'input-nueva-meta');
+            let txt = input.value.trim(); if(!txt) return;
+            let id = tipo + "_" + Date.now();
+            if(tipo === 'habito') BASE_DATOS.habitos_maestro.push({id, texto: txt}); else BASE_DATOS.metas_maestro.push({id, texto: txt});
+            input.value = ""; save(); cargarEstructuraBasePersonal();
+        }
+
+        function borrarItemMaestro(tipo, id) {
+            if(tipo === 'habito') BASE_DATOS.habitos_maestro = BASE_DATOS.habitos_maestro.filter(i => i.id !== id); else BASE_DATOS.metas_maestro = BASE_DATOS.metas_maestro.filter(i => i.id !== id);
+            save(); cargarEstructuraBasePersonal();
+        }
+
+        function cargarEstructuraBasePersonal() {
+            let fid = getFechaId('personal'); 
+            let datosDia = BASE_DATOS.personal_diario[fid] || { checks: {}, diario: "" };
+            renderizarListaInterfaz('habito', BASE_DATOS.habitos_maestro, datosDia.checks); 
+            renderizarListaInterfaz('meta', BASE_DATOS.metas_maestro, datosDia.checks);
+            document.getElementById("diario-texto").value = datosDia.diario || "";
+        }
+
+        function renderizarListaInterfaz(tipo, lista, checks) {
+            let ul = document.getElementById(tipo === 'habito' ? 'lista-habitos' : 'lista-metas'); 
+            ul.innerHTML = "";
+            if(!lista || lista.length === 0) { ul.innerHTML = "<li>Sin misiones añadidas.</li>"; return; }
+            lista.forEach(item => {
+                let li = document.createElement("li"); 
+                let chk = (checks && checks[item.id]) ? "checked" : "";
+                if(chk) li.classList.add("completed");
+                li.innerHTML = `<div><input type="checkbox" id="${item.id}" ${chk} onchange="guardarEstadoDelDia()"><span>${item.texto}</span></div><button class="btn-delete" onclick="borrarItemMaestro('${tipo}', '${item.id}')">✕</button>`;
+                ul.appendChild(li);
+            });
+        }
+
+        function guardarEstadoDelDia() {
+            let fid = getFechaId('personal'); 
+            if(!BASE_DATOS.personal_diario[fid]) BASE_DATOS.personal_diario[fid] = { checks: {}, diario: "" };
+            BASE_DATOS.personal_diario[fid].checks = {};
+            document.querySelectorAll('#lista-habitos input[type="checkbox"], #lista-metas input[type="checkbox"]').forEach(cb => { 
+                BASE_DATOS.personal_diario[fid].checks[cb.id] = cb.checked; 
+            });
+            BASE_DATOS.personal_diario[fid].diario = document.getElementById("diario-texto").value; 
+            save();
+            document.querySelectorAll('.item-list li').forEach(li => {
+                let cb = li.querySelector('input');
+                if(cb && cb.checked) li.classList.add("completed"); else li.classList.remove("completed");
+            });
+        }
+
+        /* --- ACADEMIA Y MATERIAS --- */
+        function crearNuevoBloquePersonalizado() { 
+            let name = document.getElementById("new-bloque-name").value.trim(); 
+            if(name) { 
+                BASE_DATOS.bloques.push(name); 
+                document.getElementById("new-bloque-name").value = "";
+                save(); actualizarSelectBloquesUI(); cargarListaMaterias(); 
+            } 
+        }
+
+        function borrarBloquePersonalizado(bloqueNombre) {
+            // Eliminación directa sin advertencias confirm()
+            BASE_DATOS.bloques = BASE_DATOS.bloques.filter(b => b !== bloqueNombre);
+            BASE_DATOS.materias = BASE_DATOS.materias.filter(m => m.bloque !== bloqueNombre);
+            cerrarMateriaActiva();
+            save(); actualizarSelectBloquesUI(); cargarListaMaterias();
+        }
+        
+        function actualizarSelectBloquesUI() { 
+            let select = document.getElementById("select-bloque-materia"); 
+            if(!select) return;
+            select.innerHTML = ""; 
+            BASE_DATOS.bloques.forEach(b => { 
+                let op = document.createElement("option"); op.value = b; op.innerText = b; select.appendChild(op); 
+            }); 
+        }
+        
+        function crearMateria() {
+            let nom = document.getElementById("new-materia").value.trim(); 
+            let b = document.getElementById("select-bloque-materia").value; 
+            if(!nom || !b) return;
+            
+            let nuevaMateria = { id: "mat_" + Date.now(), nombre: nom, bloque: b, contenido: {} };
+            diasSemana.forEach(d => { nuevaMateria.contenido[d] = { apunte: "", completado: false, foto: "" }; });
+            
+            BASE_DATOS.materias.push(nuevaMateria); 
+            document.getElementById("new-materia").value = "";
+            save(); cargarListaMaterias();
+        }
+
+        function borrarMateria(id, event) {
+            if(event) event.stopPropagation();
+            // Eliminación directa sin advertencias confirm()
+            BASE_DATOS.materias = BASE_DATOS.materias.filter(m => m.id !== id);
+            if(idMateriaActiva === id) cerrarMateriaActiva();
+            save(); cargarListaMaterias();
+        }
+
+        function cargarListaMaterias() {
+            let container = document.getElementById("bloques-materias-container"); 
+            if(!container) return;
+            container.innerHTML = "";
+            BASE_DATOS.bloques.forEach(b => {
+                let div = document.createElement("div"); 
+                div.classList.add("bloque-section"); 
+                div.innerHTML = `
+                    <div class="bloque-header">
+                        <span>📦 ${b}</span>
+                        <button class="btn-delete" style="font-size:0.85rem; color:#ef4444;" onclick="borrarBloquePersonalizado('${b}')">Eliminar Bloque ✕</button>
+                    </div>`;
+                
+                BASE_DATOS.materias.filter(m => m.bloque === b).forEach(mat => {
+                    let mDiv = document.createElement("div"); 
+                    mDiv.classList.add("materia-card"); 
+                    mDiv.innerHTML = `
+                        <span>📘 ${mat.nombre}</span> 
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <button class="btn-delete" onclick="borrarMateria('${mat.id}', event)">✕</button>
+                            <span>➡️</span>
+                        </div>`;
+                    mDiv.onclick = () => abrirMateria(mat.id);
+                    div.appendChild(mDiv);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function abrirMateria(id) {
+            idMateriaActiva = id;
+            let mat = BASE_DATOS.materias.find(m => m.id === id);
+            if(!mat) return;
+            document.getElementById("materia-activa-titulo").innerText = `Materia: ${mat.nombre}`;
+            document.getElementById("ventanilla-materia-activa").style.display = "block";
+            
+            let container = document.getElementById("agenda-semanal-container");
+            container.innerHTML = "";
+            
+            diasSemana.forEach((d, idx) => {
+                let diaData = mat.contenido[d] || { apunte: "", completado: false, foto: "" };
+                let col = document.createElement("div");
+                col.classList.add("dia-col");
+                
+                let btnCls = diaData.completado ? "btn-completar-dia done" : "btn-completar-dia";
+                let btnTxt = diaData.completado ? "Completado ✓" : "Pendiente";
+                
+                col.innerHTML = `
+                    <h4>${diasNombreBonito[idx]} 
+                        <button class="${btnCls}" onclick="toggleDiaMateria('${d}')">${btnTxt}</button>
+                    </h4>
+                    <textarea placeholder="Notas, deberes o apuntes de la clase..." oninput="guardarNotaMateriaDinamica('${d}', this.value)">${diaData.apunte || ""}</textarea>
+                    
+                    <div class="photo-uploader">
+                        <label for="file-mat-${d}">📸 Adjuntar Foto Recurso</label>
+                        <input type="file" id="file-mat-${d}" accept="image/*" onchange="procesarFotoMateria('${d}', this)">
+                        <img id="prev-mat-${d}" class="photo-preview" src="${diaData.foto || ''}" style="display: ${diaData.foto ? 'block' : 'none'};">
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function cerrarMateriaActiva() { 
+            document.getElementById("ventanilla-materia-activa").style.display = "none"; 
+            idMateriaActiva = ""; 
+        }
+
+        function guardarNotaMateriaDinamica(dia, texto) {
+            let mat = BASE_DATOS.materias.find(m => m.id === idMateriaActiva);
+            if(mat) { mat.contenido[dia].apunte = texto; save(); }
+        }
+
+        function toggleDiaMateria(dia) {
+            let mat = BASE_DATOS.materias.find(m => m.id === idMateriaActiva);
+            if(mat) {
+                mat.contenido[dia].completado = !mat.contenido[dia].completado;
+                save(); abrirMateria(idMateriaActiva);
+            }
+        }
+
+        function procesarFotoMateria(dia, input) {
+            if (input.files && input.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    let mat = BASE_DATOS.materias.find(m => m.id === idMateriaActiva);
+                    if(mat) {
+                        if(!mat.contenido[dia]) mat.contenido[dia] = { apunte: "", completado: false, foto: "" };
+                        mat.contenido[dia].foto = e.target.result;
+                        save();
+                        let img = document.getElementById(`prev-mat-${dia}`);
+                        img.src = e.target.result;
+                        img.style.display = "block";
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        /* --- ENTRENAMIENTO Y DEPORTE --- */
+        function chequearDeportePersonalizado(val) { 
+            document.getElementById("input-deporte-custom").style.display = (val === "Custom") ? "block" : "none"; 
+        }
+        
+        function añadirNuevaDisciplina() {
+            let select = document.getElementById("select-deporte").value; 
+            let nombre = select === "Custom" ? document.getElementById("input-deporte-custom").value.trim() : select;
+            if(!nombre) return; 
+            
+            let id = "dep_" + Date.now(); 
+            let estructura = { id, nombre, contenido: {}, registrosDiarios: {} };
+            
+            diasSemana.forEach(d => estructura.contenido[d] = { rutina: "", pesoActual: "", foto: "" });
+            BASE_DATOS.deportes.push(estructura); 
+            document.getElementById("input-deporte-custom").value = "";
+            save(); renderizarDisciplinasDeportivas();
+        }
+
+        function renderizarDisciplinasDeportivas() {
+            let container = document.getElementById("lista-disciplinas-deportivas"); 
+            if(!container) return;
+            container.innerHTML = "";
+            if(BASE_DATOS.deportes.length === 0) {
+                container.innerHTML = "<p style='font-size:0.9rem; color:var(--text-muted);'>No tienes disciplinas creadas.</p>";
+                return;
+            }
+            BASE_DATOS.deportes.forEach(dep => {
+                let div = document.createElement("div"); 
+                div.classList.add("materia-card"); 
+                div.innerHTML = `<span>💪 ${dep.nombre}</span> <button class="btn-delete" onclick="event.stopPropagation(); borrarDeporte('${dep.id}')">✕</button>`;
+                div.onclick = () => abrirDeporte(dep.id); 
+                container.appendChild(div);
+            });
+        }
+
+        function borrarDeporte(id) {
+            // Eliminación directa sin advertencias confirm()
+            BASE_DATOS.deportes = BASE_DATOS.deportes.filter(d => d.id !== id);
+            if(idDeporteActivo === id) cerrarDeporteActivo();
+            save(); renderizarDisciplinasDeportivas();
+        }
+
+        function abrirDeporte(id) {
+            idDeporteActivo = id; 
+            let dep = BASE_DATOS.deportes.find(d => d.id === id); 
+            if(!dep) return;
+            document.getElementById("deporte-activo-titulo").innerText = `Disciplina: ${dep.nombre}`;
+            document.getElementById("ventanilla-rutina-activa").style.display = "block";
+            
+            renderizarCalendarioGenerico('deporte');
+            actualizarVistaDiariaDeporte();
+            renderizarCronogramaSemanalDeporte();
+        }
+
+        function actualizarVistaDiariaDeporte() {
+            let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+            if(!dep) return;
+            
+            let fid = getFechaId('deporte');
+            document.getElementById("deporte-selected-date-text").innerText = `Registro para el día: ${dDia} de ${mesesNombres[dMes]}`;
+            
+            if(!dep.registrosDiarios) dep.registrosDiarios = {};
+            if(!dep.registrosDiarios[fid]) dep.registrosDiarios[fid] = { anotacion: "", completado: false, foto: "", peso: "" };
+            
+            let reg = dep.registrosDiarios[fid];
+            document.getElementById("deporte-txt-diario").value = reg.anotacion || "";
+            
+            let btn = document.getElementById("btn-completar-deporte-diario");
+            if(reg.completado) {
+                btn.innerText = "¡Día de Deporte Completado! ✓ (+20 XP)";
+                btn.style.background = "var(--success)";
+            } else {
+                btn.innerText = "Marcar Día Completado (+20 XP)";
+                btn.style.background = "var(--accent)";
+            }
+        }
+
+        function guardarTextoDiarioDeporte() {
+            let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+            let fid = getFechaId('deporte');
+            if(dep && dep.registrosDiarios[fid]) {
+                dep.registrosDiarios[fid].anotacion = document.getElementById("deporte-txt-diario").value;
+                save();
+            }
+        }
+
+        function toggleDiaDiarioDeporte() {
+            let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+            let fid = getFechaId('deporte');
+            if(dep && dep.registrosDiarios[fid]) {
+                dep.registrosDiarios[fid].completado = !dep.registrosDiarios[fid].completado;
+                save(); actualizarVistaDiariaDeporte();
+            }
+        }
+
+        function renderizarCronogramaSemanalDeporte() {
+            let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+            let container = document.getElementById("agenda-deportiva-semanal-container");
+            if(!dep || !container) return;
+            container.innerHTML = "";
+            
+            diasSemana.forEach((d, idx) => {
+                let rutinaData = dep.contenido[d] || { rutina: "", pesoActual: "", foto: "" };
+                let col = document.createElement("div");
+                col.classList.add("dia-col");
+                col.innerHTML = `
+                    <h4>${diasNombreBonito[idx]}</h4>
+                    <textarea placeholder="Ej: Pecho y Tríceps. 4x12 press banca..." oninput="guardarRutinaSemanalDeporte('${d}', this.value)">${rutinaData.rutina || ""}</textarea>
+                    
+                    <div class="weight-progression-box">
+                        <span>Peso:</span>
+                        <input type="text" placeholder="Kg/Lbs" value="${rutinaData.pesoActual || ''}" oninput="guardarPesoSemanalDeporte('${d}', this.value)">
+                    </div>
+                    
+                    <div class="photo-uploader">
+                        <label for="file-${d}">📸 Subir Foto Progreso</label>
+                        <input type="file" id="file-${d}" accept="image/*" onchange="procesarFotoDeporte('${d}', this)">
+                        <img id="prev-${d}" class="photo-preview" src="${rutinaData.foto || ''}" style="display: ${rutinaData.foto ? 'block' : 'none'};">
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function guardarRutinaSemanalDeporte(dia, texto) {
+            let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+            if(dep) { dep.contenido[dia].rutina = texto; save(); }
+        }
+
+        function guardarPesoSemanalDeporte(dia, peso) {
+            let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+            if(dep) { dep.contenido[dia].pesoActual = peso; save(); }
+        }
+
+        function procesarFotoDeporte(dia, input) {
+            if (input.files && input.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    let dep = BASE_DATOS.deportes.find(d => d.id === idDeporteActivo);
+                    if(dep) {
+                        dep.contenido[dia].foto = e.target.result;
+                        save();
+                        let img = document.getElementById(`prev-${dia}`);
+                        img.src = e.target.result;
+                        img.style.display = "block";
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function cerrarDeporteActivo() { 
+            document.getElementById("ventanilla-rutina-activa").style.display = "none"; 
+            idDeporteActivo = ""; 
+        }
+
+        /* --- NUTRICIÓN Y DIETAS INDIVIDUALES --- */
+        function actualizarMacroCalculadora(obj) { 
+            BASE_DATOS.dieta_objetivo = obj; 
+            save(); 
+            let desc = "Plan enfocado en ";
+            if(obj === 'bajar') desc += "**Déficit Calórico**. Prioriza proteínas magras, vegetales fibrosos y controla los carbohidratos simples.";
+            if(obj === 'mantener') desc += "**Balance Energético**. Estabilidad ideal para mantener rendimiento en fuerza y recomposición corporal.";
+            if(obj === 'volumen') desc += "**Superávit Calórico**. Aumento balanceado para construcción de masa muscular limpia. Mantén alta la suplementación de creatina.";
+            document.getElementById("macros-sugeridos-box").innerHTML = desc; 
+        }
+        
+        function guardarNutricionTexto() { 
+            BASE_DATOS.nutricion_texto = document.getElementById("nutricion-diaria-txt").value; 
+            save(); 
+        }
+
+        function procesarFotoNutricion(input) {
+            if (input.files && input.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    BASE_DATOS.nutricion_foto = e.target.result;
+                    save();
+                    let img = document.getElementById("prev-nutricion");
+                    img.src = e.target.result;
+                    img.style.display = "block";
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function cargarDietaPreestablecida(tipo) {
+            let textoDieta = "";
+            if(tipo === 'definicion') {
+                textoDieta = "DIETA DE DEFINICIÓN ESTRICTA (DÉFICIT):\n- Desayuno: 1 huevo entero + 5 claras revueltas, espinacas, 40g de avena en agua.\n- Almuerzo: 250g de pechuga de pollo, 80g de arroz integral, brócoli al vapor.\n- Merienda: 1 scoop de proteína aislada en agua, 150g de fresas.\n- Cena: 200g de filete de pescado blanco o pollo, ensalada de hojas verdes con pepino y limón.\n- Agua: 3.5 a 4 Litros diarios.";
+            } else if(tipo === 'mantenimiento') {
+                textoDieta = "DIETA DE MANTENIMIENTO BASE (BALANCE):\n- Desayuno: 3 huevos enteros + 2 claras, 70g de avena cocida con canela, 1 manzana.\n- Almuerzo: 200g de carne de res magra o pechuga de pollo, 120g de arroz blanco, ensalada mixta.\n- Merienda: Licuado con 1 scoop de proteína, 1 plátano y 30g de mantequilla de maní.\n- Cena: 200g de pechuga de pollo, 150g de camote al horno, espárragos salteados.";
+            } else if(tipo === 'volumen') {
+                textoDieta = "DIETA DE VOLUMEN LIMPIO (SUPERÁVIT):\n- Desayuno: 4 huevos enteros, 100g de avena en hojuelas, 1 plátano, 1 cucharada de miel.\n- Almuerzo: 250g de pechuga de pollo o lomo, 200g de arroz blanco, 100g de aguacate, ensalada.\n- Merienda: Shake Masivo: 1.5 scoops de proteína, 80g de avena molida, 40g de almendras o nueces.\n- Cena: 220g de carne de res magra, 250g de camote o papa al horno, vegetales mixtos.\n- Suplementos: 5g de Creatina diarios en el shake.";
+            }
+            document.getElementById("nutricion-diaria-txt").value = textoDieta;
+            BASE_DATOS.nutricion_texto = textoDieta;
+            save();
+        }
+        
+        function inicializarSelectsEquivalentes() {
+            let selectA = document.getElementById("eq-select-a"); 
+            let selectB = document.getElementById("eq-select-b");
+            if(!selectA || !selectB) return;
+            selectA.innerHTML = ""; selectB.innerHTML = "";
+            for (let key in BANCO_ALIMENTOS) {
+                let op = document.createElement("option"); op.value = key; op.innerText = BANCO_ALIMENTOS[key].nombre;
+                selectA.appendChild(op.cloneNode(true)); selectB.appendChild(op);
+            }
+            selectA.value = "arroz_blanco"; selectB.value = "camote"; 
+            calcularComparativaEquivalentes();
+        }
+
+        function calcularComparativaEquivalentes() {
+            let aliasA = document.getElementById("eq-select-a").value;
+            let aliasB = document.getElementById("eq-select-b").value;
+            let gramosA = parseFloat(document.getElementById("eq-gramos-a").value) || 0;
+            let gramosB = parseFloat(document.getElementById("eq-gramos-b").value) || 0;
+            
+            let alimA = BANCO_ALIMENTOS[aliasA];
+            let alimB = BANCO_ALIMENTOS[aliasB];
+            if(!alimA || !alimB) return;
+
+            let fA = gramosA / 100;
+            let fB = gramosB / 100;
+
+            let vals = {
+                calA: alimA.cal * fA, calB: alimB.cal * fB,
+                protA: alimA.prot * fA, protB: alimB.prot * fB,
+                carbA: alimA.carbs * fA, carbB: alimB.carbs * fB,
+                grasA: alimA.grasas * fA, grasB: alimB.grasas * fB
+            };
+
+            document.getElementById("res-cal-a").innerText = vals.calA.toFixed(1) + " kcal";
+            document.getElementById("res-cal-b").innerText = vals.calB.toFixed(1) + " kcal";
+            document.getElementById("res-cal-dif").innerText = (vals.calA - vals.calB).toFixed(1) + " kcal";
+
+            document.getElementById("res-prot-a").innerText = vals.protA.toFixed(1) + " g";
+            document.getElementById("res-prot-b").innerText = vals.protB.toFixed(1) + " g";
+            document.getElementById("res-prot-dif").innerText = (vals.protA - vals.protB).toFixed(1) + " g";
+
+            document.getElementById("res-carbs-a").innerText = vals.carbA.toFixed(1) + " g";
+            document.getElementById("res-carbs-b").innerText = vals.carbB.toFixed(1) + " g";
+            document.getElementById("res-carbs-dif").innerText = (vals.carbA - vals.carbB).toFixed(1) + " g";
+
+            document.getElementById("res-grasas-a").innerText = vals.grasA.toFixed(1) + " g";
+            document.getElementById("res-grasas-b").innerText = vals.grasB.toFixed(1) + " g";
+            document.getElementById("res-grasas-dif").innerText = (vals.grasA - vals.grasB).toFixed(1) + " g";
+        }
+
+        /* --- RELIGIÓN / ESPIRITUALIDAD --- */
+        function cambiarReligionFoco(credo) { 
+            BASE_DATOS.religion_seleccionada = credo; 
+            save(); 
+            generarFraseReligiosaAleatoria(); 
+        }
+        
+        function generarFraseReligiosaAleatoria() { 
+            let listado = BANCO_FRASES[BASE_DATOS.religion_seleccionada || "catolicismo"]; 
+            let randomIdx = Math.floor(Math.random() * listado.length);
+            document.getElementById("quote-display-box").innerText = listado[randomIdx]; 
+        }
+        
+        /* --- MULTIMEDIA --- */
+        function lanzarEnlaceMedia() {
+            let url = document.getElementById("input-url-media").value.trim();
+            if(url.includes("spotify.com")) {
+                document.getElementById("reproductor-vacio").style.display = "none";
+                let iframe = document.getElementById("iframe-spotify"); 
+                iframe.src = url.replace("open.spotify.com/", "open.spotify.com/embed/"); 
+                iframe.style.display = "block";
+            } else {
+                alert("Por el momento se admite incrustar enlaces directos de pistas/playlists de Spotify.");
+            }
+        }
+
+        /* --- COPIAS DE SEGURIDAD --- */
+        function exportarDatosTodo() { 
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(BASE_DATOS));
+            let dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `Tablero_Rendimiento_${BASE_DATOS.nombre || 'Datos'}_2026.json`);
+            dlAnchorElem.click();
+        }
+        
+        function importarDatosTodo(input) {
+            let reader = new FileReader(); 
+            reader.onload = function(e) { 
+                try {
+                    BASE_DATOS = JSON.parse(e.target.result); 
+                    save(); 
+                    location.reload(); 
+                } catch(err){
+                    alert("Archivo JSON no válido.");
+                }
+            }; 
+            reader.readAsText(input.files[0]);
+        }
+
+        // --- ARRANQUE AUTOMÁTICO AL CARGAR PÁGINA ---
+        window.onload = function() {
+            cargarDesdeStorage();
+        };
+    </script>
+</body>
+</html>
